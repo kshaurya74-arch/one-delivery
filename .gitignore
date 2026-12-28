@@ -1,0 +1,9 @@
+__pycache__/
+*.sqlite3*
+.env
+
+settings.json
+*.db*
+settings.tmp
+
+client_secret*.json

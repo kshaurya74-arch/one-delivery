@@ -1,0 +1,73 @@
+OneDelivery 4.0  |  Windows update from 3.3
+============================================
+
+1. Stop the old server with Ctrl+C in its VS Code terminal. Keep the old
+   folder as a backup. Do not run both copies.
+2. Right-click the new ZIP and choose Extract All. Open the extracted
+   OneDelivery folder containing server.py and START.bat.
+3. Before opening START.bat, double-click IMPORT-OLD-DATA.bat.
+   Select onedelivery.sqlite3 in your OLD folder. Wait for Database copied.
+   This creates a separate snapshot. If you have no earlier orders, skip it.
+   If the new folder already has a database, use a fresh extraction.
+4. If the old folder contains settings.json, copy it into the new folder.
+   Keep it private. Preserve any existing environment variables, especially
+   the Gmail encryption key. Do not rename settings.example.json over it.
+5. In VS Code choose File > Open Folder. Select the extracted OneDelivery
+   folder. Choose Terminal > New Terminal. Type each line and press Enter.
+
+   python test.py
+   python test_gmail.py
+   python server.py
+
+   If you see a missing dependency, run the following and retry.
+
+   python -m pip install cryptography "google-auth[requests]"
+
+6. Enter the sender Gmail address and its Google App Password at the
+   local server prompts. Input is hidden. Never enter a normal Google
+   password, share the app password or add credentials to public files.
+7. Keep the terminal running. Open http://127.0.0.1:8080 in Chrome.
+   Press Ctrl+F5. Sign in using the email associated with your old orders.
+   Continue with email OTP. The old database stays in its old folder.
+8. To run later, double-click START.bat. For rollback, stop this server
+   and run the old copy. New changes are only in the new database.
+
+How to use
+----------
+Home > Add parcel, or Profile > Gmail Sync for consent and import options.
+Gmail auto-import requires OAuth setup. START-AUTO-SYNC.txt is the earlier
+provider guide. Use its Google steps from step 4 only when ready.
+Email sign-in does not grant permission to read an inbox.
+SMS, Google login and courier tracking are optional. See PROVIDERS.txt.
+No external accounts are configured by this update.
+
+Use My Orders > Manage order to attach addresses or invite a partner.
+Choose Combine on eligible orders, then Choose time. Review the address
+and confirm the request. Each invited partner accepts separately.
+This cannot change a retailer's own delivery schedule.
+Profile > Partner deliveries opens the existing rider desk. Administrator
+accounts can open the dashboard under Profile.
+
+The category pictures are original generated campaign images. Categories
+are estimated from item text. Receipt dates are not arrival estimates.
+Tracking uses reported stages and shows inferred intermediate progress.
+Notifications are in-app. Recent searches and read markers reset on reload.
+Profile photos and slot preferences remain on this browser, including
+after logout. Use a private device. Clear site data to remove local copies.
+The four policy summaries require owner review before a public release.
+
+Editable files
+--------------
+public/index.html       Shell and login banner
+public/shop.css         Commerce layout, theme and breakpoints
+public/shop.js          Customer screens, filters, campaign copy and actions
+public/app.js           Existing API requests and partner workflows
+public/workspace.js     Scheduling, support and account tools
+public/inbox.js         Import and Gmail UI
+public/mark.svg         Brand symbol
+public/photo0-5.webp    Campaign images and product contact sheet
+server.py, cloud.py     Python API and static asset routes
+
+Local testing used an isolated SQLite database and mocked outbound
+providers. Browser screenshots show test orders only. The ZIP contains
+no customer records, credentials or test accounts.

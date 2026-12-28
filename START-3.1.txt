@@ -1,0 +1,91 @@
+ONEDELIVERY 3.1  |  Step-by-step Windows guide
+
+FIRST RUN
+1. Stop your previous server with Ctrl+C. Keep its folder intact.
+2. Extract All from OneDelivery-3.1.zip. Open the new OneDelivery folder.
+3. Before starting the app, double-click IMPORT-OLD-DATA.bat. Select your
+   old onedelivery.sqlite3. Skip only for a fresh account database.
+4. If you have settings.json in the old folder, copy that file into the
+   new folder. Do not send this file to anyone. It contains private keys.
+5. Double-click TEST.bat. It should end with PASS. Tests use mock providers.
+6. Double-click START.bat. Enter your existing sender Gmail and Google App
+   Password as usual. Open http://localhost:8766/ and press Ctrl+F5.
+   Always use localhost for Google OAuth. If the server opened 127.0.0.1,
+   replace it with localhost in the address bar before signing in.
+7. Sign in by email using your usual address. Enter your name. Date of birth
+   is optional. It is saved in the local database and not shown to partners.
+   Change it later in Account. Clearing the DOB and saving removes the date.
+8. The Orders tab will greet you by name. You can try importing immediately:
+   Import orders > Myntra > Paste a confirmation instead. Copy only the
+   necessary order text, not a sign-in code or delivery OTP. Review order,
+   complete missing fields, tick Save this order and click Save selected orders.
+
+GMAIL CONNECTION (requires setup once by the project owner)
+1. Go to https://console.cloud.google.com/ and select your Google Cloud project.
+2. APIs & Services > Library > Gmail API > Enable.
+3. In Google Auth Platform set up Branding and Audience. For a personal
+   development project select External and Testing. Add each Gmail account
+   that will try your app under Test users.
+4. In Data Access add the scope
+   https://www.googleapis.com/auth/gmail.readonly
+   Gmail read-only is restricted. It permits reading the entire mailbox.
+   Only enable this if you accept that permission. Check Google's verification
+   and user data requirements before opening access to the public.
+5. Clients > Create Client > Web application. An existing Web client is fine.
+   In Authorized JavaScript origins add http://localhost:8766
+   without a trailing slash. Save. Hosted versions need their exact HTTPS origin.
+6. Copy the public client ID ending in .apps.googleusercontent.com, not a secret.
+7. Stop the app. Double-click CONFIGURE.bat. Paste the client ID. Enter.
+   Type n to skip mobile settings, or follow the SMS steps below.
+8. Restart the server and sign in at http://localhost:8766/ with the exact
+   Gmail address receiving your store confirmations. Email OTP works.
+   The separate Google Sign-In button requires the dependency in SETUP.txt.
+9. Orders > Import orders > choose Myntra > Connect Gmail & find orders.
+   Choose the same inbox and review Google's permission prompt carefully.
+   If you decline, you can still paste a receipt. Allow the Google popup.
+10. Review each match. Verify amount, order ID, item name, status and date.
+    An email date is not the purchase date. Tick only entries you want and
+    choose Save selected orders. The list and parcel history show saved data.
+11. Repeat for Amazon India, Flipkart, Nykaa and Meesho. Re-run to refresh.
+    This is a manual scan of up to 20 recent matching emails per store within
+    180 days. Matching IDs update the receipt. Item labels on existing parcels
+    are preserved. No background inbox access or Myntra account API is used.
+    Formats, languages and sender domains vary. Orders without matching
+    emails or readable references may be missed. Use paste or add manually.
+12. Message bodies are processed in the browser and not posted to the
+    OneDelivery server. Only selected order fields are submitted. No inbox
+    access token is saved to disk by the app. Revoke app access through
+    https://myaccount.google.com/connections at any time. Saved records
+    remain until you delete them. An email sender or status is not proof
+    of delivery. The partner workflow stays separate from imported status.
+
+MOBILE NUMBER OTP
+1. You need an SMS-enabled Twilio account and a sender authorised to deliver
+   to your destination. Check the India routing, approved sender and template
+   requirements for your account. SMS fees may apply. Trial restrictions can
+   limit recipients. You cannot send real SMS with a Gmail App Password.
+2. Stop the server. Double-click CONFIGURE.bat. Enter your Google Web client
+   ID or press Enter to keep existing settings. Enter y for SMS.
+3. Enter the Twilio Account SID beginning AC. Enter your Auth Token at the
+   hidden prompt. Enter the SMS sender number with + and country code.
+   It is the sending number, not the customer's mobile. This version
+   supports a Twilio numeric From sender. No messages are sent during setup.
+4. Restart START.bat. To keep your existing parcels, FIRST sign in by email,
+   then Account > Link mobile number. Enter your own 10-digit Indian number.
+   Enter the SMS code. A linked number can sign in to your entire account.
+   Do not link a shared number. Do not share either OTP.
+5. Sign out. Select Mobile, type your number, confirm and enter the new OTP.
+   Wait at least 60 seconds between requests. Codes last 5 minutes.
+6. New numbers used for mobile login before linking create separate accounts.
+   Existing independent accounts are not merged. Account > Unlink removes
+   the mobile login and signs out other sessions. The private cloud pilot
+   also requires the number in ALLOW_USERS as +91 followed by 10 digits.
+7. Check provider logs if SMS fails. Credentials are stored locally as text
+   in settings.json. Never publish that file or send it with your database.
+   Hosted setup uses private environment variables, not CONFIGURE.bat.
+
+EDITING
+Open OneDelivery in VS Code. public/inbox.js handles onboarding and order
+parsing. public/app.js connects the UI. server.py contains database and login
+logic. providers.py handles SMS. configure.py provides local setup.
+Additional instructions are in SETUP.txt and PROVIDERS.txt.

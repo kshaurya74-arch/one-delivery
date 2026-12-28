@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: onedelivery
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --workers 1 --threads 1 --timeout 60 --bind 0.0.0.0:$PORT cloud:application
+    disk:
+      name: orders
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: DATA_DIR
+        value: /var/data
+      - key: GMAIL_ADDRESS
+        sync: false
+      - key: GMAIL_PASSWORD
+        sync: false
+      - key: ALLOW_USERS
+        sync: false

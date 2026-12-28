@@ -1,0 +1,70 @@
+OneDelivery 3.3 | Automatic order import
+========================================
+Customers: Sign in with the address that receives store emails. Press Connect
+Gmail > Continue to Google. Check the permissions. Choose the same inbox and
+allow read-only access if you agree. After consent no store selection, order ID
+entry or per-order approval is needed for recognised confirmations. Check the
+Orders tab. Only unmatched emails may require manual review.
+
+OWNER SETUP ON WINDOWS
+1. Press Ctrl+C in your old terminal. Keep your old folder intact.
+2. Extract OneDelivery-3.3.zip. Open the new OneDelivery folder.
+3. Before launching, double-click IMPORT-OLD-DATA.bat. Select onedelivery.sqlite3
+   from your old folder. Skip if you do not want to copy previous orders.
+   Copy your old settings.json as well, if present. Keep it private.
+4. Go to https://console.cloud.google.com/ and select your existing project or
+   create a project. APIs & Services > Library > Gmail API > Enable.
+5. Under Google Auth Platform, configure Branding and Audience. For an external
+   app in Testing, add your Gmail address and other invited testers under
+   Test users. In Data Access add https://www.googleapis.com/auth/gmail.readonly.
+6. Under Clients, create or edit a Web application OAuth client. Add:
+   Authorized JavaScript origin: http://localhost:8766
+   Authorized redirect URI: http://localhost:8766/gmail-return
+   Use the exact text with no trailing slash. Save and download the Web client
+   JSON. If you cannot download your existing secret, use a new Web client.
+7. Double-click SETUP-GMAIL.bat. It installs cryptography using pip.
+   Press Enter and choose your downloaded client JSON. Or type n to use
+   a Web client ID and client secret manually. Never share that file or
+   settings.json. This is one-time owner setup, not a customer step.
+8. Optional offline tests: run python test_gmail.py and python test.py from
+   this folder. No real mail is sent or read by those tests.
+9. Double-click START.bat and enter your existing Gmail sender address and
+   Google App Password as before. Keep the server running. Open Chrome at
+   http://localhost:8766/ and press Ctrl+F5. Do not use 127.0.0.1 for OAuth.
+10. Use your regular email OTP. The separate Google sign-in button needs
+    google-auth as documented in SETUP.txt. That is optional for email OTP.
+11. Connect Gmail in Orders. If Google returns redirect_uri_mismatch, recheck
+    step 6. For access_denied check the test user list and consent. A test
+    grant may expire and require reconnection. If disconnected use Connect
+    Gmail again. If no orders appear check your email address, sender domain,
+    subject and date. Use Import options > Manual import as a fallback.
+
+DATA AND LIMITS
+- Read-only permission covers the mailbox, not only shopping emails. Use only
+  a server you trust. This release processes matching messages on the server.
+  It does not store raw email bodies or attachments. It stores order fields,
+  message IDs, sync state and a refresh token encrypted with SYNC_KEY. Keep
+  the key secure, separately from database backups. Do not commit secrets.
+- Initial search: up to 500 matching emails from the last 180 days in total.
+  The five supported domains are amazon.in, flipkart.com, myntra.com,
+  nykaa.com and meesho.com, including subdomains. Subject filters and
+  format differences can miss messages or produce incorrect results.
+  This is not a direct shopping account connection or a verified carrier feed.
+  Item names and totals are best-effort. The generic store order label is
+  used if no item can be found. One card per store and order number.
+- The worker checks approximately every 10 minutes while the server runs,
+  even if the browser is closed or you sign out. It cannot run while your
+  laptop sleeps or the server is off. On restart it checks for missed mail.
+  The status on the receipt is separate from the partner's delivery stage.
+- Orders > Import options > Disconnect Gmail removes local access and stops
+  future sync. Existing orders remain. Revoke Google consent separately at
+  https://myaccount.google.com/connections. Delete an imported order to hide
+  that reference from automatic re-import. Manual addition is still possible.
+- Old instructions for Gmail in START-3.1.txt describe manual import only.
+  For this release follow this guide. No SMS changes were made.
+- Private cloud: set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, a persistent
+  Fernet SYNC_KEY and SYNC_ORIGIN (exact https origin without trailing slash).
+  Register that origin and its /gmail-return URL in Google. Keep the single
+  worker running. Do not log OAuth callback query strings. Before any public
+  rollout address Google restricted scope verification, data handling and
+  applicable security review requirements. This package is for private use.

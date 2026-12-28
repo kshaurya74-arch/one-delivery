@@ -1,0 +1,61 @@
+OneDelivery 3.2 | Update from 3.1 on Windows
+
+1. In your existing VS Code terminal press Ctrl+C. Close the previous app.
+2. Extract OneDelivery-3.2.zip to a NEW folder. Never run from inside the ZIP.
+3. Open the extracted OneDelivery folder. Before starting it, double-click
+   IMPORT-OLD-DATA.bat and pick your OLD onedelivery.sqlite3. The source is
+   left untouched. Skip for a new database. Old invitations need reissuing.
+4. If your old folder has settings.json, COPY it beside the new server.py.
+   This retains Google and AfterShip settings. Keep the old folder intact.
+5. Open the NEW folder in VS Code. Double-click TEST.bat. Look for PASS.
+   Some 400, 401 and 403 entries are intentional. No messages are sent.
+6. Use START.bat to open the app as before. Gmail works without SMS.
+   Use http://localhost:8766/ and Ctrl+F5. Stop it again before SMS setup.
+
+TWILIO VERIFY | Preferred SMS setup
+1. Open https://console.twilio.com/ and sign in or create an account.
+2. Under Verify > Services, create or choose a Verify service. Set the
+   friendly name to OneDelivery. Enable SMS, with a 6-digit code length.
+   Copy the Service SID (VA...). This is not a Messaging Service SID.
+3. On the Twilio account dashboard locate Account SID (AC...) and Auth
+   Token. They must belong to the same account as the Verify service.
+4. Check Verify SMS geographic permissions for India and applicable
+   destination rules, pricing and balance. In trial mode verify your own
+   recipient number with Twilio first. Do not share keys or OTPs.
+5. Double-click SETUP-SMS.bat. Paste the AC SID, press Enter, paste the
+   Auth Token (typing stays invisible), press Enter, paste the VA SID
+   and press Enter. This checks the service, without sending a message.
+   If it fails, check the reason before retrying. Your prior settings
+   are preserved. The new settings are stored as text in settings.json.
+6. Start START.bat again. Use the usual Gmail sender and App Password.
+7. IMPORTANT for existing users: sign in with your email FIRST.
+   Go to Account > Link mobile number. Enter your own Indian mobile number
+   as 10 digits, without +91. Press Send SMS code. Check your phone and
+   enter the six-digit code within five minutes. Press Verify and link.
+8. Sign out. Wait at least 60 seconds from the last request, then choose
+   Mobile and enter the same number. Confirm and request the SMS. Enter
+   your OTP. You should see the same orders. An unlinked number used for
+   login first creates a separate account. Accounts cannot be merged.
+9. If a request is accepted but the SMS doesn't arrive, check Twilio Verify
+   logs, number verification, destination permissions, and provider error
+   code. An accepted request is not confirmation of delivery. SMS may cost
+   money. The app enforces 60 seconds between sends, 6 sends per recipient
+   per hour and 30 overall per hour. Do not expose the pilot publicly.
+10. If Mobile says Setup required, verify that you ran SETUP-SMS.bat inside
+    the new folder and restarted that server. Check for settings.json.txt.
+    Do not send the settings file, passwords or unredacted screenshots.
+    For cloud use TWILIO_SID, TWILIO_TOKEN, TWILIO_VERIFY_SID in server
+    secrets and add the +91 number to the private allowlist.
+11. CONFIGURE.bat is for Google or legacy Twilio Messaging. Choose N for
+    its SMS question to retain Verify. Choosing the older numeric sender
+    method switches away from Verify. Check the provider shown in Account.
+
+Order cards
+Select store and status filters to narrow the list. Scheduled means a
+partner accepted the requested time. Tap Manage order for tracking,
+address, partner invite, cancellation and removal. Tap Parcel history
+for events. The email receipt status remains separate from rider progress.
+
+For Gmail import and the existing features see START-3.1.txt. Follow THIS
+guide for version, installation and SMS. Keep verify_sms.py and the entire
+public folder with server.py. Do not upload settings.json or the database.

@@ -1,0 +1,119 @@
+ONEDELIVERY 3.0   |   Windows upgrade guide
+
+1. Stop your old server
+   Open its terminal and press Ctrl+C. Do not delete the old folder.
+   Close any other OneDelivery server using port 8766.
+
+2. Install the upgrade in a new folder
+   Open Downloads. Right-click OneDelivery-3.0.zip > Extract All > Extract.
+   Open OneDelivery. Check that server.py, public, START.bat and TEST.bat
+   are visible together. Never run it inside the ZIP.
+
+3. Keep your accounts and orders
+   With the old app stopped, find onedelivery.sqlite3 beside the OLD
+   server.py. If file extensions are hidden choose View > Show > File
+   name extensions. COPY that file beside the NEW server.py before launch.
+   Leave the old file intact. Do not replace an existing new database.
+   Skip this step for a fresh database. Do not copy older deliveries.db files.
+   Previously issued partner invites need to be regenerated after a restart.
+
+4. Run the tests
+   Double-click TEST.bat. Expect PASS. Some 4xx codes are intentional.
+   The tests run on an isolated database and mock external services.
+   If you prefer PowerShell, right-click blank space in this folder,
+   choose Open in Terminal, type python test.py and press Enter.
+   No pip installs are needed for Windows local use. Python 3.10+ required.
+
+5. Launch
+   Double-click START.bat, or type python server.py in that same folder.
+   Enter the Gmail sender you used last time. Press Enter. Paste the
+   16-character Google App Password when prompted. Pasting is invisible.
+   Press Enter. Keep the terminal open. Open http://127.0.0.1:8766/
+   in Chrome and press Ctrl+F5. Do not open public/index.html directly.
+   The same Gmail OTP login works. No provider keys are needed for email
+   beyond the sender credentials. Sign in with the sender address to see
+   Admin. All other verified accounts have customer and partner tabs.
+
+6. Use the redesigned dashboard
+   Select Account in the bottom bar, enter your display name, then Save name. Open Account
+   again and enter Home or Work and a full address. Click Add address.
+   Click Add parcel, choose a store, label the item and enter its reference.
+   Use the courier tracking number for carrier lookup. Store order numbers
+   alone often cannot be tracked. The five store filters select saved
+   orders. There is no automatic store login, order import or dispatch.
+   On a card choose Address and attach a saved address if needed. Only
+   attach an address you want to share with this parcel's linked partner.
+   Removing a saved address removes it from all linked cards.
+   Select two parcels, Choose time, select a date and request a window.
+   The time is a request for independent partners. It does not alter the
+   store's own booking. A partner must accept each request separately.
+
+7. Test partner sharing
+   Click Create invite on one card. Only share it with the intended person.
+   The invitation grants access to the parcel and its attached address.
+   Open an Incognito window with Ctrl+Shift+N on the same PC. Sign in
+   with another email. Select Partner deliveries > Enter invite.
+   Accept the window. Mark at hub, then mark out for delivery when true.
+   Click Share location and allow access if you want to share your position.
+   The customer can click View location to open coordinates in Google Maps.
+   Refresh happens every 5 seconds. Device samples are requested every 15
+   seconds for up to 15 minutes. Keep the partner tab visible. Hiding it,
+   pressing Stop location or marking delivered ends sharing. If disconnected,
+   the last coordinate may appear for up to 60 seconds. Location is kept in
+   server memory, not the SQLite file. On one PC use side-by-side windows.
+   Different phones require a shared HTTPS deployment. Never operate a
+   phone while riding. Invites do not verify a person's employment.
+
+8. Optional providers (never send credentials in chat)
+   In Explorer COPY settings.example.json and rename the copy settings.json.
+   Ensure it is not settings.json.txt. Open settings.json in VS Code.
+   Replace only the blank quoted values you need. Keep all commas and quotes.
+   Save with Ctrl+S, stop the server and start it again.
+   - SMS: use a Twilio account that supports your destinations. Set TWILIO_SID
+     to the Account SID, TWILIO_TOKEN to its auth token and TWILIO_FROM to
+     the authorised sender. Check destination permissions, India sender and
+     template requirements and costs with the provider. Mobile > enter a
+     10-digit Indian number > Continue > confirm > enter the SMS code.
+     This creates a separate phone identity. Use email for old orders.
+     https://www.twilio.com/docs/messaging/api/message-resource
+   - Tracking: activate the required couriers in AfterShip Tracking and set
+     AFTERSHIP_KEY to a server API key with tracking create and read access.
+     On an active parcel click Track via courier. Confirm the reference.
+     This sends it to AfterShip and can consume quota. Use Refresh carrier
+     after 60 seconds for later checks. The carrier status is shown separately
+     from invited partner activity. Unsupported carriers, existing duplicate
+     tracking records and couriers needing extra fields can fail. Deleting
+     a local parcel does not delete an AfterShip record.
+     https://www.aftership.com/docs/tracking/quickstart/api-quick-start
+   - The app does not generate pretend provider responses. Blank settings
+     leave these two services unavailable without affecting Gmail login.
+
+9. Optional private online pilot (not deployed)
+   This involves a paid host and persistent disk. Confirm costs first.
+   Do not upload settings.json, databases, passwords, or personal data.
+   The included render.yaml is for a single Python service with a disk.
+   Create a PRIVATE GitHub repository with the contents of the extracted
+   OneDelivery folder at the repository root. Upload the public directory,
+   cloud.py, providers.py, server.py, requirements.txt, render.yaml and
+   .gitignore only. Verify that no secrets or SQLite files are included.
+   In Render choose New > Blueprint, connect the repository, review the
+   service and disk, then set GMAIL_ADDRESS (lowercase sender), GMAIL_PASSWORD
+   (Google App Password) and ALLOW_USERS (comma-separated lowercase emails or
+   +91 phone numbers, no spaces). The sender is automatically authorised.
+   Use the service's environment settings for optional provider keys.
+   Use a plan allowing outbound Gmail SMTP on port 465. Verify the persistent
+   disk mounts at /var/data. Confirm billing before applying. Use the HTTPS
+   URL from the host on both phones. The cloud database starts empty.
+   https://render.com/docs/disks
+   Use one worker only. Sessions, invites, OTPs and rate limits depend on
+   process memory and restart on deployment. This configuration is intended
+   for a small invited pilot. Review security, privacy, abuse prevention,
+   consent, backups, worker scaling and provider quotas before public launch.
+
+10. Edit the source
+    VS Code > File > Open Folder > OneDelivery. public/style.css controls the
+    visual theme, public/hero.png is the campaign image, public/index.html
+    contains the page shell, and public/app.js controls all interactions.
+    Edit server.py for backend rules and providers.py for SMS and tracking.
+    Ctrl+S saves changes. Use Ctrl+F5 for frontend updates. Restart the
+    server for Python changes. Never share your local database or credentials.

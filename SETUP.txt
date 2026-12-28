@@ -1,0 +1,81 @@
+OneDelivery 3.1 | First release | Windows & VS Code
+
+Upgrade without replacing your old project
+1. Go to the terminal running your old website. Press Ctrl+C to stop it.
+2. Keep your old folder as a backup. Download OneDelivery-3.1.zip.
+3. Open Downloads. Right-click the ZIP > Extract All > Extract.
+4. Open the new OneDelivery folder. You should see server.py, public,
+   TEST.bat, IMPORT-OLD-DATA.bat and START.bat together.
+5. To keep existing orders, BEFORE opening START.bat, double-click
+   IMPORT-OLD-DATA.bat. Choose onedelivery.sqlite3 inside your OLD
+   OneDelivery folder. Click Open. Wait for "Database copied".
+   This makes a snapshot. It does not overwrite a database or remove the
+   original. If tkinter is unavailable, with both servers stopped copy
+   onedelivery.sqlite3 manually into the new folder. Skip for a fresh start.
+   Reissue any outstanding invitations. Old invite codes expire on restart.
+6. If you already configured optional services, copy your private settings.json
+   from the old folder beside the new server.py. Never share that file.
+7. Double-click TEST.bat. The final line should begin PASS. Error codes in
+   the test logs are deliberate. No live provider requests are sent.
+8. Double-click START.bat. Enter your usual Gmail sender address, then
+   paste the Google App Password. It stays invisible. Press Enter.
+9. Open http://127.0.0.1:8766/ in Chrome. Press Ctrl+F5. Keep the terminal open.
+10. Click Email, enter your previous login email and click Continue.
+    Confirm the recipient. Enter the code sent to your inbox.
+11. In VS Code select File > Open Folder and choose this NEW OneDelivery
+    folder. To use PowerShell instead of launchers, run python test.py
+    then python server.py. No npm install is necessary.
+
+Try the upgrade
+- Orders: add parcels, filter by store, select two and choose a time.
+  The form offers shared daily windows, then checks capacity on submission.
+  All linked riders must still agree. The partner may be different for each
+  parcel. No automatic shopping account access or unified physical pickup.
+- Calendar: see requests grouped by date and slot for the currently
+  selected Orders or Rider view. The time zone is India.
+- Rider: open an Incognito window and sign in to a different email account.
+  Join using a private parcel invite. Click Set availability to pick daily
+  windows and capacity. Capacity counts pending and accepted parcels per
+  window. Existing commitments are retained. Check your current requests
+  before reducing capacity. Availability is not a route optimisation service.
+- Help: describe an issue and submit. Reopen Help to see the response.
+  The owner signs in with the Gmail sender account and chooses Admin, then
+  Support queue, Reply. Replies appear in the app, not in external mail.
+- Bell: parcel counts by store and recent events. The half-circle switches
+  dark mode. Account manages saved addresses, private JSON export,
+  sign-out and ending other sessions. Keep exported personal data private.
+- See PROVIDERS.txt for GPS, invitations, Twilio, AfterShip and hosting.
+  Provider keys are optional. The app is local unless separately deployed.
+  Use a shared HTTPS deployment for separate phones. Cloud credentials,
+  paid subscriptions, checkout, retailer partnerships, automated order
+  imports, push notifications and native app packages are not included.
+
+Optional Google Sign-In (separate from Gmail OTP)
+1. Open https://console.cloud.google.com/ in your own Google account.
+2. Select or create a project. Under Google Auth Platform configure your
+   app name, support email and audience. Add test users if in testing.
+3. Create an OAuth client of type Web application. Add the exact authorised
+   JavaScript origin http://localhost:8766 (no trailing slash). For cloud,
+   add your actual HTTPS origin too. No client secret goes into this app.
+4. Copy the public Client ID ending in .apps.googleusercontent.com.
+5. If settings.json does not exist, copy settings.example.json to that name.
+   Set GOOGLE_CLIENT_ID to your ID in quotes. Keep other keys unchanged.
+   For hosting set the GOOGLE_CLIENT_ID environment variable instead.
+6. Open PowerShell inside the project. Run:
+   python -m pip install "google-auth[requests]>=2.30,<3"
+7. Restart the server. Open http://localhost:8766/ using the exact allowed
+   origin. The Google button loads below email login when configured.
+   Use a verified Gmail or Google Workspace identity. For other email
+   accounts, continue with email OTP. Link mobile from Account before signing in by phone.
+8. The Gmail sender setup is still required for email OTP and admin access.
+   Never share an App Password, tokens, database or settings.json.
+
+Developer map
+public/index.html and style.css: page shell and theme
+public/app.js: authentication and main dashboard
+public/workspace.js: calendar, availability, analytics, tickets and account
+public/ride.png and hero.png: original artwork
+server.py and providers.py: local API and provider connections
+test.py: regression checks with isolated temporary accounts and mocked services
+cloud.py and render.yaml: optional private cloud pilot
+upgrade.py: SQLite importer
